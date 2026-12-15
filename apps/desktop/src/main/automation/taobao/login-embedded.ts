@@ -38,7 +38,7 @@ export async function startEmbeddedLogin(account: Account): Promise<void> {
     existing.focus()
     return
   }
-  openLoginWindow(account, TAOBAO_LOGIN_URL)
+  await openLoginWindow(account, TAOBAO_LOGIN_URL)
 }
 
 /**

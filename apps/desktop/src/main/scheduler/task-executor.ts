@@ -159,6 +159,8 @@ export async function executeTask(
       // ============ 嵌入式执行宿主（ADR-0001，新基座）============
       record('opening-view', 'Opening account view')
       const entry = ensureAccountView(account)
+      // 等会话（UA/代理）与焦点模拟就位，否则首次导航可能早于 setProxy 生效
+      await entry.ready
       // 执行期防系统休眠（配合视图 backgroundThrottling:false）
       powerSaveId = powerSaveBlocker.start('prevent-app-suspension')
 
