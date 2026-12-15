@@ -1,0 +1,29 @@
+apps/desktop/src/main/scheduler/task-executor.ts
+  s_854e184a45587e::t_be8921ca1d831c 162-163
+apps/desktop/src/main/window/manager.ts
+  s_854e184a45587e::t_22fa9eaeed30ea 35-36,129-130,134-144,187,213,218
+  s_854e184a45587e::t_25858a1caaec28 97,109-112
+  s_854e184a45587e::t_c57259539957ee 132-133
+  s_854e184a45587e::t_9369cf8d794f3e 15-17,21-22,33-34,64-75,81-96,98-108,113-128,131,145,154,164,186,216-217,221-226,262,264,270
+  s_854e184a45587e::t_261bbbea27f729 235
+  s_854e184a45587e::t_43ce7f8e0eab1b 146
+  s_854e184a45587e::t_fd5dfa5ba431b2 219-220
+apps/desktop/src/main/automation/taobao/login-embedded.ts
+  s_854e184a45587e::t_c8029e983fe1c5 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "382fb4dcc60a2703f1423b5b8ac4ef371a1bf74c",
+  "prompts": {},
+  "sessions": {
+    "s_854e184a45587e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2778f-9904-7651-9ce8-3dc051cdc3a7",
+        "model": "zcode/GLM-5.4"
+      },
+      "human_author": "nmsn <136696700@qq.com>"
+    }
+  }
+}
