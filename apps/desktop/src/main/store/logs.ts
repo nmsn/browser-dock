@@ -117,6 +117,11 @@ export function updateExecutionLog(
   const existing = getExecutionLog(id)
   if (!existing) return null
   const merged = { ...existing, ...patch }
+  // result 整体更新时保留状态轨迹（轨迹由 appendStateTransition 维护）
+  const previousTransitions = existing.result?.['_transitions']
+  if (patch.result && previousTransitions && !('_transitions' in patch.result)) {
+    merged.result = { ...patch.result, _transitions: previousTransitions }
+  }
   getDatabase()
     .prepare(
       `UPDATE execution_logs SET
@@ -136,10 +141,11 @@ export function updateExecutionLog(
 }
 
 export function appendStateTransition(executionId: string, transition: StateTransition): void {
-  // 简化实现：stateTransitions 暂存到 result 字段的扩展中
+  // 状态轨迹暂存在 result._transitions（待独立表迁移）；同一时刻同一跳转只记一次
   const existing = getExecutionLog(executionId)
   if (!existing) return
   const transitions = (existing.result?.['_transitions'] as StateTransition[] | undefined) ?? []
+  if (transitions.some((t) => t.from === transition.from && t.to === transition.to && t.at === transition.at)) return
   transitions.push(transition)
   updateExecutionLog(executionId, {
     result: { ...(existing.result ?? {}), _transitions: transitions }

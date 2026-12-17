@@ -238,6 +238,7 @@ child.on('exit', () => {
   const pass = output.includes('"pass":true') && output.includes('PASS: c32 fixture test passed')
   const asserts = [
     ['execution success', output.includes('status=success')],
+    ['state transitions intact (no duplicates, kept with result)', /transitions=(\d+) distinct=\1 seq=init>queued\|/.test(output)],
     ['all products pinned (incl. already-pinned skip)', /已置顶 3 个商品为爆品|已置顶 3 个商品/.test(output)],
     ['replace-limit dialog (B) handled', output.includes('已达爆品上限3个')],
     ['search cleared (list restored)', output.includes('已清空商品 ID 搜索')],

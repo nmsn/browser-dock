@@ -16,6 +16,7 @@ import { executeTask } from './scheduler/task-executor'
 import { runTaskNow } from './scheduler/service'
 import { createAccount as dbCreateAccount } from './store/accounts'
 import { createTask as dbCreateTask } from './store/tasks'
+import { getExecutionLog } from './store/logs'
 import { getTask } from './store/tasks'
 import { backupDatabase } from './store/backup'
 import { restoreDatabaseFromBackup } from './store/restore'
@@ -343,6 +344,14 @@ async function runC32FixtureTest(): Promise<void> {
     const execution = await executeTask(account, task)
     result.pass = execution.status === 'success'
     result.detail = JSON.stringify({ status: execution.status, result: execution.result, error: execution.error })
+    const stored = getExecutionLog(execution.id)
+    const transitions = (stored?.result?.['_transitions'] as Array<{ from: string; to: string; at: string }> | undefined) ?? []
+    const distinct = new Set(transitions.map((t) => `${t.from}>${t.to}@${t.at}`)).size
+    console.log(`transitions=${transitions.length} distinct=${distinct} seq=${transitions.map((t) => `${t.from}>${t.to}`).join('|')}`)
+    if (!(transitions.length === distinct && transitions.length > 0 && Boolean(stored?.result?.['featureId']))) {
+      result.pass = false
+      console.log('state transitions corrupted or lost with result overwrite')
+    }
     console.log('=== C32 fixture test ===')
     console.log(`status=${execution.status}`)
     console.log(`result=${JSON.stringify(execution.result)}`)

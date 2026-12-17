@@ -93,6 +93,7 @@ export async function executeTask(
     startedAt: new Date().toISOString()
   }) as ExecutionRecord
   execution.stateTransitions = [{ from: 'init', to: 'queued', at: execution.startedAt }]
+  dbAppendTransition(executionId, execution.stateTransitions[0])
   trackExecutionPreview({ executionId, accountId: account.id, accountName: account.name, taskName: task.name })
 
   const record = (status: ExecutionStatus, message?: string): void => {
@@ -102,7 +103,7 @@ export async function executeTask(
     updateExecutionPreview(executionId, status)
     execution.stateTransitions.push({ from, to: status, at: now, message })
     dbUpdateLog(executionId, { status })
-    for (const t of execution.stateTransitions) dbAppendTransition(executionId, t)
+    dbAppendTransition(executionId, { from, to: status, at: now, message })
     options.onStateChange?.(status)
     // 实时推送状态到 UI（文档 11.3）
     emitExecutionStatus(status, { id: executionId, taskId: task.id, accountId: account.id, status })
