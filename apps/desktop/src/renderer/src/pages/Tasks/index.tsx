@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/dialog'
 import { useTasksStore } from '@/store/useTasksStore'
 import { useAccountsStore } from '@/store/useAccountsStore'
+import { OpenLivePreviewButton } from '@/pages/Execution/LivePreview'
 import type { TaskType, ScriptApi, FeatureInfo, FeatureFieldOption } from '../../../../shared/types'
 
 /**
@@ -480,6 +481,7 @@ function RunTaskDialog({ taskId, taskName }: { taskId: string; taskName: string 
           )}
         </div>
         <DialogFooter>
+          <OpenLivePreviewButton />
           <DialogClose render={<Button variant="outline" />}>关闭</DialogClose>
           <Button
             onClick={handleRun}

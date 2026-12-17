@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RefreshCw, XCircle, Download, FileSearch, Info } from 'lucide-react'
+import { RefreshCw, XCircle, Download, FileSearch, Info, Monitor } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -25,6 +25,9 @@ import { useExecutionStore } from '@/store/useExecutionStore'
 import { useTasksStore } from '@/store/useTasksStore'
 import { useAccountsStore } from '@/store/useAccountsStore'
 import type { ExecutionStatus, PageDiagnostic, ExecutionLog, RunLogEntry, StateTransition } from '../../../../shared/types'
+import { isExecutionFinished } from '../../../../shared/execution-status'
+import { LivePreview, OpenLivePreviewButton } from './LivePreview'
+import { statusMap } from './status'
 
 /**
  * 执行监控页面
@@ -33,25 +36,6 @@ import type { ExecutionStatus, PageDiagnostic, ExecutionLog, RunLogEntry, StateT
  * 显示：账号/任务/执行状态/耗时/错误/截图
  * 支持：按账号、任务、状态筛选
  */
-
-const statusMap: Record<ExecutionStatus, { label: string; variant: 'success' | 'warning' | 'destructive' | 'secondary' | 'default' }> = {
-  queued: { label: '队列中', variant: 'secondary' },
-  starting: { label: '启动中', variant: 'secondary' },
-  'opening-view': { label: '打开账号窗口', variant: 'secondary' },
-  'connecting-page': { label: '连接页面', variant: 'secondary' },
-  'launching-browser': { label: '启动浏览器', variant: 'secondary' },
-  'connecting-cdp': { label: '连接 CDP', variant: 'secondary' },
-  'checking-login': { label: '检查登录', variant: 'secondary' },
-  'waiting-page': { label: '等待页面', variant: 'secondary' },
-  running: { label: '执行中', variant: 'default' },
-  'waiting-user': { label: '等待用户', variant: 'warning' },
-  retrying: { label: '重试中', variant: 'warning' },
-  cancelling: { label: '取消中', variant: 'warning' },
-  cancelled: { label: '已取消', variant: 'warning' },
-  success: { label: '成功', variant: 'success' },
-  failed: { label: '失败', variant: 'destructive' },
-  timeout: { label: '超时', variant: 'destructive' }
-}
 
 function formatDuration(ms?: number): string {
   if (ms == null) return '—'
@@ -304,6 +288,7 @@ export default function ExecutionPage() {
   const { logs, loading, error, filter, load, setFilter } = useExecutionStore()
   const tasks = useTasksStore((s) => s.tasks)
   const accounts = useAccountsStore((s) => s.accounts)
+  const [showPreview, setShowPreview] = useState(false)
 
   useEffect(() => {
     useTasksStore.getState().load()
@@ -328,12 +313,17 @@ export default function ExecutionPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">执行监控</h1>
           <p className="text-muted-foreground">任务执行日志与状态</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" aria-expanded={showPreview} onClick={() => setShowPreview(!showPreview)}>
+            <Monitor className="h-4 w-4" />
+            {showPreview ? '收起实时画面' : '实时画面'}
+          </Button>
+          <OpenLivePreviewButton />
           <Button
             variant="outline"
             onClick={async () => {
@@ -350,6 +340,8 @@ export default function ExecutionPage() {
           </Button>
         </div>
       </div>
+
+      {showPreview && <LivePreview />}
 
       {/* 筛选器（文档 11.3 / 执行历史支持按账号、任务、状态、时间筛选） */}
       <Card>
@@ -470,6 +462,7 @@ export default function ExecutionPage() {
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
                           <ExecutionDetailDialog log={log} />
+                          {!isExecutionFinished(log.status) && <OpenLivePreviewButton executionId={log.id} />}
                           {(log.status === 'failed' || log.status === 'timeout') && (
                             <DiagnosticViewer executionId={log.id} />
                           )}

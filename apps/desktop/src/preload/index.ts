@@ -71,6 +71,8 @@ const api: DockAPI = {
     ipcRenderer.invoke('execution:list', filter ?? {}),
   executionCancel: (executionId: string) =>
     ipcRenderer.invoke('execution:cancel', executionId),
+  executionPreviews: (executionId?: string) => ipcRenderer.invoke('execution:previews', executionId),
+  executionOpenPreview: (executionId?: string) => ipcRenderer.invoke('execution:open-preview', executionId),
   executionExportCsv: () => ipcRenderer.invoke('execution:export-csv'),
 
   // 页面诊断

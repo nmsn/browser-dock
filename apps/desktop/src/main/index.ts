@@ -21,6 +21,7 @@ import { backupDatabase } from './store/backup'
 import { restoreDatabaseFromBackup } from './store/restore'
 import { runInspection } from './inspection'
 import { closeAllAccountViews, chromeLikeUserAgent } from './window/manager'
+import { registerExecutionPreviewIpc } from './window/execution-preview-window'
 import type { Account, Task } from '../shared/types'
 
 // ============================================================================
@@ -61,6 +62,10 @@ function createWindow(): void {
     mainWindow?.show()
   })
 
+  mainWindow.on('closed', () => {
+    mainWindow = null
+  })
+
   // 10.3 托盘行为：开启 closeToTray 时关闭窗口仅隐藏，任务继续执行
   mainWindow.on('close', (event) => {
     if (getSettings().closeToTray && !quitting) {
@@ -95,6 +100,7 @@ function bootstrap(): void {
   // 数据库初始化
   initializeDatabase()
   registerIpcHandlers()
+  registerExecutionPreviewIpc(() => mainWindow?.webContents)
   initNotifier()
 
   // 应用设置：开机自启动（文档 10.3 系统能力）
@@ -163,7 +169,7 @@ if (!gotTheLock) {
     })
 
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) {
+      if (!mainWindow) {
         createWindow()
       }
     })

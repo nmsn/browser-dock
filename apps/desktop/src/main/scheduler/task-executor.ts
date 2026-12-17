@@ -24,6 +24,7 @@ import { createExecutionLog as dbCreateLog, updateExecutionLog as dbUpdateLog, a
 import { acquireAccountLock, releaseAccountLock } from '../store/account-locks'
 import { createDiagnostic } from '../store/diagnostics'
 import { emitExecutionStatus, emitExecutionLog } from '../execution-events'
+import { attachEmbeddedPreview, attachExternalPreview, trackExecutionPreview, updateExecutionPreview } from '../execution-preview'
 import { registerCancellable, unregisterCancellable } from '../cancel-registry'
 import { notifyExecutionResult, notifyExecutionStart } from '../notifier'
 import { NetworkCaptureService } from '../automation/network-capture'
@@ -91,11 +92,13 @@ export async function executeTask(
     startedAt: new Date().toISOString()
   }) as ExecutionRecord
   execution.stateTransitions = [{ from: 'init', to: 'queued', at: execution.startedAt }]
+  trackExecutionPreview({ executionId, accountId: account.id, accountName: account.name, taskName: task.name })
 
   const record = (status: ExecutionStatus, message?: string): void => {
     const now = new Date().toISOString()
     const from = execution.status
     execution.status = status
+    updateExecutionPreview(executionId, status)
     execution.stateTransitions.push({ from, to: status, at: now, message })
     dbUpdateLog(executionId, { status })
     for (const t of execution.stateTransitions) dbAppendTransition(executionId, t)
@@ -130,7 +133,7 @@ export async function executeTask(
 
   const startTime = Date.now()
   const timeoutMs = task.timeoutMs ?? 120_000
-  const timeoutId = setTimeout(() => abortController.abort('timeout'), timeoutMs)
+    const timeoutId = setTimeout(() => abortController.abort('timeout'), timeoutMs)
 
   // 执行宿主分派：feature.runtime 标注执行宿主；custom 脚本走嵌入式基座
   const feature = task.type === 'feature' && task.featureId ? getFeature(task.featureId) : null
@@ -161,6 +164,7 @@ export async function executeTask(
       const entry = ensureAccountView(account)
       // 等会话（UA/代理）与焦点模拟就位，否则首次导航可能早于 setProxy 生效
       await entry.ready
+      attachEmbeddedPreview(executionId, entry.view.webContents)
       // 执行期防系统休眠（配合视图 backgroundThrottling:false）
       powerSaveId = powerSaveBlocker.start('prevent-app-suspension')
 
@@ -217,6 +221,7 @@ export async function executeTask(
       // 初始化页面域
       await cdp.send('Page.enable')
       await cdp.send('Runtime.enable')
+      attachExternalPreview(executionId, cdp)
 
       record('running', `Running feature ${task.featureId ?? ''}`)
       const featureResult = await runFeatureTaskExternal(task, {

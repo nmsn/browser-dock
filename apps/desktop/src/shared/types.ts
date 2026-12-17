@@ -180,6 +180,20 @@ export type ExecutionStatus =
   | 'failed'
   | 'timeout'
 
+export interface ExecutionPreview {
+  executionId: string
+  accountId: string
+  accountName: string
+  taskName: string
+  status: ExecutionStatus
+  frame?: {
+    jpeg: string
+    url: string
+    loading: boolean
+    capturedAt: number
+  }
+}
+
 /**
  * 执行记录（一次任务执行的日志）
  * @see 文档 2.4 ExecutionLog / 11.1
@@ -488,6 +502,8 @@ export interface DockAPI {
   executionRun: (taskId: string, accountIds: string[]) => Promise<{ queued: number }>
   executionList: (filter?: ExecutionLogFilter) => Promise<ExecutionLog[]>
   executionCancel: (executionId: string) => Promise<{ cancelled: boolean }>
+  executionPreviews: (executionId?: string) => Promise<ExecutionPreview[]>
+  executionOpenPreview: (executionId?: string) => Promise<void>
   executionExportCsv: () => Promise<{ path: string | null }>
 
   // 页面诊断（文档 11.2）

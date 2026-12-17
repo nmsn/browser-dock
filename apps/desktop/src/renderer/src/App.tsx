@@ -7,6 +7,7 @@ import TasksPage from '@/pages/Tasks'
 import SchedulesPage from '@/pages/Schedules'
 import ExecutionPage from '@/pages/Execution'
 import SettingsPage from '@/pages/Settings'
+import { LiveDock } from '@/pages/Execution/LiveDock'
 
 type PageKey = 'home' | 'accounts' | 'tasks' | 'schedules' | 'execution' | 'settings'
 
@@ -61,8 +62,8 @@ function App(): JSX.Element {
   }, [])
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex">
-      <aside className="w-48 border-r bg-card flex flex-col">
+    <div className="flex h-screen bg-background text-foreground">
+      <aside className="flex w-48 shrink-0 flex-col border-r bg-card">
         <div className="p-4 border-b">
           <h2 className="font-semibold">Browser Dock</h2>
         </div>
@@ -79,14 +80,17 @@ function App(): JSX.Element {
           ))}
         </nav>
       </aside>
-      <main className="flex-1 overflow-auto">
-        {currentPage === 'home' && <HomePage version={version} />}
-        {currentPage === 'accounts' && <AccountsPage />}
-        {currentPage === 'tasks' && <TasksPage />}
-        {currentPage === 'schedules' && <SchedulesPage />}
-        {currentPage === 'execution' && <ExecutionPage />}
-        {currentPage === 'settings' && <SettingsPage />}
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main className="min-h-0 flex-1 overflow-auto">
+          {currentPage === 'home' && <HomePage version={version} />}
+          {currentPage === 'accounts' && <AccountsPage />}
+          {currentPage === 'tasks' && <TasksPage />}
+          {currentPage === 'schedules' && <SchedulesPage />}
+          {currentPage === 'execution' && <ExecutionPage />}
+          {currentPage === 'settings' && <SettingsPage />}
+        </main>
+        <LiveDock />
+      </div>
     </div>
   )
 }
