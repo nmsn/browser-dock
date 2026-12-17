@@ -1,0 +1,26 @@
+apps/desktop/src/main/store/logs.ts
+  s_696fb9de56c8dc::t_7ff5f33aff7b40 144,148
+  s_696fb9de56c8dc::t_724f9ed78b62f6 120-124
+apps/desktop/src/main/scheduler/task-executor.ts
+  s_696fb9de56c8dc::t_5b059c95ea8085 96,106
+apps/desktop/src/main/index.ts
+  s_696fb9de56c8dc::t_5b059c95ea8085 19,347-354
+apps/desktop/scripts/test-c32-fixture.mjs
+  s_696fb9de56c8dc::t_7cb331c4eb6232 241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a443595b010b21160f464a219aa6254475b26a8c",
+  "prompts": {},
+  "sessions": {
+    "s_696fb9de56c8dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2782e-d5ff-7f32-8f80-f36edd6d3a40",
+        "model": "zcode/GLM-5.4"
+      },
+      "human_author": "nmsn <136696700@qq.com>"
+    }
+  }
+}
