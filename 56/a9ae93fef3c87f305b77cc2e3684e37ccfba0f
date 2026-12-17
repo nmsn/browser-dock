@@ -1,0 +1,54 @@
+apps/desktop/src/main/automation/features/registry.ts
+  s_696fb9de56c8dc::t_6bb11492dd7e67 3,38-42
+apps/desktop/src/main/window/execution-preview-window.ts
+  s_696fb9de56c8dc::t_6bb11492dd7e67 4-7,89-101
+  s_696fb9de56c8dc::t_49f895a169f874 102
+apps/desktop/src/main/inspection.ts
+  s_696fb9de56c8dc::t_4e1791a028e9e3 6,41-44
+  s_696fb9de56c8dc::t_c1e836024949bc 9,18,28
+apps/desktop/src/preload/index.ts
+  s_696fb9de56c8dc::t_6bb11492dd7e67 78
+apps/desktop/src/main/automation/taobao/live-platform-urls.ts
+  s_696fb9de56c8dc::t_8b5ba3b5d0aad0 1-30
+apps/desktop/src/main/automation/taobao/login-gate.ts
+  s_696fb9de56c8dc::t_c9770d1fdb1a68 41-43,116,130
+  s_696fb9de56c8dc::t_d7fb4a1dd1d59c 2
+  s_696fb9de56c8dc::t_cbc6bf1b93bfa4 3,108-109,112
+  s_696fb9de56c8dc::t_1856511e59e2db 1,4-29,31-40,44-106,110-111,113-115,117-129,131-149
+  s_696fb9de56c8dc::t_ff652088cbbed3 107
+  s_696fb9de56c8dc::t_156a2f746ab89b 30
+apps/desktop/src/renderer/src/pages/Execution/LivePreview.tsx
+  s_696fb9de56c8dc::t_6bb11492dd7e67 4,15-20,81,83-84,89-91,95-98,101
+apps/desktop/src/main/scheduler/task-executor.ts
+  s_696fb9de56c8dc::t_6bb11492dd7e67 31,137-149,187-204,209,227-241,358,374
+apps/desktop/src/main/execution-preview.ts
+  s_696fb9de56c8dc::t_6bb11492dd7e67 45-51
+apps/desktop/src/main/automation/features/c32-hot-product-pin/index.ts
+  s_696fb9de56c8dc::t_6bb11492dd7e67 5,129-133,135-136,143-148
+apps/desktop/src/renderer/src/pages/Execution/LiveDock.tsx
+  s_696fb9de56c8dc::t_6bb11492dd7e67 21,28-30
+apps/desktop/src/main/automation/taobao/login-embedded.ts
+  s_696fb9de56c8dc::t_d4d6779e63ae0f 3
+  s_696fb9de56c8dc::t_11a28eee15f424 16-17,25,68-73,84,92-101
+  s_696fb9de56c8dc::t_8d507c3414d3b9 102-103
+apps/desktop/src/renderer/src/pages/Accounts/index.tsx
+  s_696fb9de56c8dc::t_6bb11492dd7e67 155,159,175,182,190,197
+apps/desktop/src/shared/types.ts
+  s_696fb9de56c8dc::t_6bb11492dd7e67 508-509
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "56a9ae93fef3c87f305b77cc2e3684e37ccfba0f",
+  "prompts": {},
+  "sessions": {
+    "s_696fb9de56c8dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2782e-d5ff-7f32-8f80-f36edd6d3a40",
+        "model": "zcode/GLM-5.4"
+      },
+      "human_author": "nmsn <136696700@qq.com>"
+    }
+  }
+}
