@@ -41,6 +41,8 @@ const api: DockAPI = {
   windowClose: (accountId: string) => ipcRenderer.invoke('window:close', accountId),
   windowGetRuntime: (accountId: string) => ipcRenderer.invoke('window:get-runtime', accountId),
   windowListRuntimes: () => ipcRenderer.invoke('window:list-runtimes'),
+  windowOpenLiveControl: (accountId: string, input: string) =>
+    ipcRenderer.invoke('window:open-live-control', accountId, input),
 
   // 淘宝登录流程
   loginStart: (accountId: string) => ipcRenderer.invoke('login:start', accountId),

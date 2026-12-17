@@ -144,6 +144,64 @@ function DeleteAccountDialog({ accountId, accountName }: { accountId: string; ac
   )
 }
 
+function OpenLiveControlDialog({ accountId, accountName }: { accountId: string; accountName: string }) {
+  const [open, setOpen] = useState(false)
+  const [input, setInput] = useState('')
+  const [opening, setOpening] = useState(false)
+  const [error, setError] = useState('')
+  const inputId = `live-control-${accountId}`
+
+  const handleOpen = async () => {
+    if (!input.trim() || opening) return
+    setOpening(true)
+    setError('')
+    try {
+      await window.dock.windowOpenLiveControl(accountId, input)
+      setOpen(false)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      setError(message.replace(/^Error invoking remote method '[^']+': Error: /, ''))
+    } finally {
+      setOpening(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button variant="outline" size="sm" />}>打开中控台</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>打开直播中控台</DialogTitle>
+          <DialogDescription>使用「{accountName}」的会话在置顶小窗打开页面。</DialogDescription>
+        </DialogHeader>
+        <form className="space-y-4" onSubmit={(event) => {
+          event.preventDefault()
+          void handleOpen()
+        }}>
+          <div className="space-y-2">
+            <Label htmlFor={inputId}>中控台链接或场次 ID</Label>
+            <Input
+              id={inputId}
+              value={input}
+              onChange={(event) => {
+                setInput(event.target.value)
+                setError('')
+              }}
+              placeholder="粘贴中控台链接或输入场次 ID"
+              disabled={opening}
+            />
+            {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+          </div>
+          <DialogFooter>
+            <DialogClose render={<Button type="button" variant="outline" />}>关闭</DialogClose>
+            <Button type="submit" disabled={opening || !input.trim()}>{opening ? '打开中…' : '打开小窗'}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export default function AccountsPage() {
   const { accounts, loading, error, load, startLogin } = useAccountsStore()
 
@@ -233,6 +291,7 @@ export default function AccountsPage() {
                           >
                             {isBusy ? '处理中...' : account.loginStatus === 'logged-in' ? '重新登录' : '登录'}
                           </Button>
+                          <OpenLiveControlDialog accountId={account.id} accountName={account.name} />
                           <DeleteAccountDialog accountId={account.id} accountName={account.name} />
                         </div>
                       </TableCell>

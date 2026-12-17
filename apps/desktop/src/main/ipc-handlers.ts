@@ -6,6 +6,7 @@ import logger from './logger'
 import { Keyring } from './secrets/keyring'
 import {
   createAccount as dbCreateAccount,
+  getAccount as dbGetAccount,
   listAccounts as dbListAccounts,
   updateAccount as dbUpdateAccount,
   deleteAccount as dbDeleteAccount
@@ -35,6 +36,7 @@ import {
   getAccountRuntimeEmbedded,
   listEmbeddedRuntimes
 } from './window/manager'
+import { closeLiveControlWindow, openLiveControlWindow } from './window/live-control-window'
 import { startEmbeddedLogin, waitEmbeddedLoginResult } from './automation/taobao/login-embedded'
 import { registerSchedule, unregisterSchedule, runTaskNow, syncAllSchedules } from './scheduler/service'
 import { getNextRunTime } from './scheduler/cron-scheduler'
@@ -135,6 +137,7 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('accounts:delete', (_event, id: string) => {
     if (typeof id !== 'string' || !id) throw new Error('Account id is required')
     const deleted = dbDeleteAccount(id)
+    if (deleted) closeLiveControlWindow(id)
     if (deleted) logger.info({ accountId: id }, 'Account deleted')
     return deleted
   })
@@ -174,6 +177,13 @@ export function registerIpcHandlers(): void {
   })
 
   ipcMain.handle('window:list-runtimes', () => listEmbeddedRuntimes())
+
+  ipcMain.handle('window:open-live-control', async (_event, accountId: unknown, input: unknown) => {
+    if (typeof accountId !== 'string' || !accountId) throw new Error('请选择账号')
+    const account = dbGetAccount(accountId)
+    if (!account) throw new Error('账号不存在')
+    await openLiveControlWindow(account, input)
+  })
 
   // 登录流程（嵌入式）：打开同分区可见登录窗，等待用户手动扫码
   ipcMain.handle('login:start', async (_event, accountId: string) => {

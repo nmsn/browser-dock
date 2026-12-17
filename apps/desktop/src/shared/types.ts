@@ -478,6 +478,7 @@ export interface DockAPI {
   windowClose: (accountId: string) => Promise<boolean>
   windowGetRuntime: (accountId: string) => Promise<AccountRuntime | null>
   windowListRuntimes: () => Promise<AccountRuntime[]>
+  windowOpenLiveControl: (accountId: string, input: string) => Promise<void>
 
   // 淘宝登录流程（文档 2.6.1；嵌入式窗口内完成）
   loginStart: (accountId: string) => Promise<{ started: boolean }>
