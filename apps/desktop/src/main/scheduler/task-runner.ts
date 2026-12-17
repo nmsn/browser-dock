@@ -40,7 +40,7 @@ export async function dispatchSchedule(
 
   runningBatches.set(schedule.id, true)
   try {
-    await runForAccounts(schedule, accounts, runner)
+    await runWithConcurrency(accounts, schedule.maxConcurrency ?? 3, runner)
   } finally {
     runningBatches.delete(schedule.id)
   }
@@ -55,26 +55,9 @@ export async function runWithConcurrency(
   runner: (account: Account) => Promise<void>
 ): Promise<void> {
   const queue = accounts.filter((a) => !accountLocks.has(a.id))
+  const workerCount = Math.min(Math.max(1, maxConcurrency), queue.length)
   const workers: Array<Promise<void>> = []
-  for (let i = 0; i < Math.min(Math.max(1, maxConcurrency), queue.length); i++) {
-    workers.push(worker(queue, runner))
-  }
-  await Promise.all(workers)
-}
-
-/**
- * 并发池：执行多个账号的任务
- */
-async function runForAccounts(
-  schedule: Schedule,
-  accounts: Account[],
-  runner: (account: Account) => Promise<void>
-): Promise<void> {
-  const concurrency = Math.max(1, schedule.maxConcurrency ?? 3)
-  const queue = accounts.filter((a) => !accountLocks.has(a.id))
-
-  const workers: Array<Promise<void>> = []
-  for (let i = 0; i < Math.min(concurrency, queue.length); i++) {
+  for (let workerIndex = 0; workerIndex < workerCount; workerIndex++) {
     workers.push(worker(queue, runner))
   }
   await Promise.all(workers)
