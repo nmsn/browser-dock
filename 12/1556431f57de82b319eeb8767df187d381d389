@@ -1,0 +1,22 @@
+README.md
+  s_696fb9de56c8dc::t_d1df0bfe615e75 24-25
+  s_696fb9de56c8dc::t_f50b933194c746 34
+  s_696fb9de56c8dc::t_a2ca872e098b66 29-30,32
+  s_696fb9de56c8dc::t_32f2437336a1cc 31,33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "121556431f57de82b319eeb8767df187d381d389",
+  "prompts": {},
+  "sessions": {
+    "s_696fb9de56c8dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2782e-d5ff-7f32-8f80-f36edd6d3a40",
+        "model": "zcode/GLM-5.4"
+      },
+      "human_author": "nmsn <136696700@qq.com>"
+    }
+  }
+}
