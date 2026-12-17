@@ -1,0 +1,19 @@
+apps/desktop/electron.vite.config.ts
+  s_696fb9de56c8dc::t_d1df0bfe615e75 29-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "77c9481855b5b8f0d4f3bf7cbaf09b763f68f4ce",
+  "prompts": {},
+  "sessions": {
+    "s_696fb9de56c8dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2782e-d5ff-7f32-8f80-f36edd6d3a40",
+        "model": "zcode/GLM-5.4"
+      },
+      "human_author": "nmsn <136696700@qq.com>"
+    }
+  }
+}
