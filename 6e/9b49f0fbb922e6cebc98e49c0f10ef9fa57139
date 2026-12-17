@@ -1,0 +1,31 @@
+apps/desktop/src/main/ipc-handlers.ts
+  s_696fb9de56c8dc::t_feb8a1630f0cf4 9,39,140,181-186
+  s_696fb9de56c8dc::t_0e51261bf51bf2 187
+apps/desktop/src/main/window/live-control-window.ts
+  s_696fb9de56c8dc::t_2b8e110af61322 7,23-29,31-33
+  s_696fb9de56c8dc::t_0df28e51aad84a 1-6,8-22,30,34-61
+apps/desktop/src/main/window/account-interactive-window.ts
+  s_696fb9de56c8dc::t_e66dd3e041ec68 1-115
+apps/desktop/src/renderer/src/pages/Accounts/index.tsx
+  s_696fb9de56c8dc::t_517a803f38b61a 147-204,294,308
+apps/desktop/src/preload/index.ts
+  s_696fb9de56c8dc::t_0c60ebec4dff9e 44-45
+apps/desktop/src/shared/types.ts
+  s_696fb9de56c8dc::t_0c60ebec4dff9e 481
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6e9b49f0fbb922e6cebc98e49c0f10ef9fa57139",
+  "prompts": {},
+  "sessions": {
+    "s_696fb9de56c8dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2782e-d5ff-7f32-8f80-f36edd6d3a40",
+        "model": "zcode/GLM-5.4"
+      },
+      "human_author": "nmsn <136696700@qq.com>"
+    }
+  }
+}
