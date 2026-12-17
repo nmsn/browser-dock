@@ -3,8 +3,10 @@ import type { Account, Task } from '../shared/types'
 import { getSettings } from './store/settings'
 import { listAccounts } from './store/accounts'
 import { getTask, createTask } from './store/tasks'
+import { updateTask } from './store/tasks'
 import { executeTask } from './scheduler/task-executor'
 import { runWithConcurrency } from './scheduler/task-runner'
+import { LIVE_LIST_URL } from './automation/taobao/live-platform-urls'
 import logger from './logger'
 
 /**
@@ -13,7 +15,7 @@ import logger from './logger'
  *
  * 独立于业务任务运行，用于提前发现淘宝中控台页面变化和登录失效：
  * - 每日 04:00 对所有「已登录」账号执行巡检探针任务
- * - 探针导航到中控台并等待页面就绪，失败时自动保存诊断（复用 task-executor）
+ * - 探针导航到直播计划列表页（工作首页）并等待页面就绪，失败时自动保存诊断（复用 task-executor）
  * - 只负责发现和告警，不自动修改任务脚本
  *
  * 默认关闭（opt-in），在设置页开启。
@@ -23,7 +25,7 @@ const INSPECTION_CRON = '0 0 4 * * *'
 export const INSPECTION_TASK_ID = 'inspection-probe'
 
 const INSPECTION_SCRIPT = `
-await ctx.page.navigate('https://live.taobao.com/admin');
+await ctx.page.navigate('${LIVE_LIST_URL}');
 await ctx.page.waitForSelector('body', 20000);
 const title = await ctx.page.evaluate('document.title');
 ctx.logger.info('Inspection page title: ' + title);
@@ -36,7 +38,10 @@ let inspectionTask: ScheduledTask | null = null
  */
 function ensureInspectionTask(): Task | null {
   const existing = getTask(INSPECTION_TASK_ID)
-  if (existing) return existing
+  if (existing) {
+    if (existing.script !== INSPECTION_SCRIPT) updateTask(INSPECTION_TASK_ID, { script: INSPECTION_SCRIPT })
+    return existing
+  }
   const now = new Date().toISOString()
   try {
     return createTask({

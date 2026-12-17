@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { registerFeature, type EmbeddedFeatureContext, type FeatureContext, type FeatureRunResult } from '../registry'
 import { buildLiveDetailUrl } from '../../taobao/live-detail-url'
+import { LIVE_LIST_URL } from '../../taobao/live-platform-urls'
 import { SCREENSHOTS_PATH } from '../../../config'
 import pageBundle from '../../page-script/dist/page-bundle.js?raw'
 
@@ -25,7 +26,6 @@ import pageBundle from '../../page-script/dist/page-bundle.js?raw'
 /** fixture 模式（ADR-0006）：设置后列表/详情页指向本地 mock 页，用于无登录态全链路验证 */
 const FIXTURE_BASE = process.env.BROWSER_DOCK_FIXTURE_BASE?.replace(/\/$/, '') ?? ''
 
-const LIVE_LIST_URL = 'https://liveplatform.taobao.com/restful/index/live/list'
 const PAGE_READY_TIMEOUT_MS = 30_000
 const DETAIL_READY_TIMEOUT_MS = 40_000
 const DETAIL_OPEN_TIMEOUT_MS = 15_000
@@ -126,15 +126,26 @@ export async function runC32PinHotProduct(
     }
   }
 
-  /** 等页面就绪（readyState complete + 已知域名） */
+  /**
+   * 等页面就绪（readyState complete + 已知域名）。
+   * 导航后若被淘宝 302 到登录页，先由登录守卫暂停等待用户登录（零额外请求），
+   * 登录后执行视图重新导航回目标页，再继续等就绪。
+   */
   async function waitPageReady(timeoutMs: number, label: string): Promise<void> {
-    const start = Date.now()
+    let start = Date.now()
+    let guarded = false
     while (Date.now() - start < timeoutMs) {
       ensureLive(signal)
       try {
         const state = await emb.page.evaluate<{ rs: string; href: string }>(
           '({ rs: document.readyState, href: location.href })'
         )
+        if (!guarded && state.href) {
+          guarded = true
+          await emb.guardLogin(state.href)
+          start = Date.now()
+          continue
+        }
         if (state.rs === 'complete' && isKnownHost(state.href)) return
       } catch {
         // 导航过渡期 evaluate 可能失败，忽略重试

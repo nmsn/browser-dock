@@ -1,5 +1,6 @@
 import type { Account, PageAdapter } from '../../../shared/types'
 import { detectLoginStatus } from './login-detector'
+import { LIVE_LIST_URL, isLivePlatformUrl } from './live-platform-urls'
 import { ElectronPageAdapter } from '../runtime/electron-page-adapter'
 import { closeLoginWindow, getAccountSession, getLoginWindow, openLoginWindow } from '../../window/manager'
 import { updateAccount } from '../../store/accounts'
@@ -12,8 +13,8 @@ import logger from '../../logger'
  * 流程：
  * 1. 打开同分区可见「登录窗」（离屏执行视图的窗口内容不可见，扫码需可见窗口；
  *    两者共用分区会话，登录态互通）
- * 2. 导航到淘宝登录页，用户手动完成登录（扫码/密码）
- * 3. 轮询 detectLoginStatus（复用外部 Chrome 版选择器逻辑，仅换传输）
+ * 2. 导航到直播计划列表页（工作首页）：未登录会 302 到登录页，用户手动完成登录（扫码/密码）
+ * 3. 轮询登录状态：页面被带回 liveplatform 即已登录；否则按 detectLoginStatus 的选择器判定
  * 4. 登录成功后经页面 fetch 重放 mtop.user.getusersimple JSONP 捕获 userNumId
  *   （等待期间由分区会话 webRequest 记录页面自身发出的该请求 URL）
  * 5. 更新数据库 login_status / user_num_id，关闭登录窗
@@ -21,7 +22,7 @@ import logger from '../../logger'
  * 安全（9.1）：应用不保存淘宝密码；cookie 由分区会话持久化。
  */
 
-export const TAOBAO_LOGIN_URL = 'https://login.taobao.com/member/login.jhtml'
+export const TAOBAO_LOGIN_URL = LIVE_LIST_URL
 
 const MTOP_USER_SIMPLE_PATTERN = /mtop\.user\.getusersimple/i
 
@@ -64,6 +65,12 @@ export async function waitEmbeddedLoginResult(
 
   const start = Date.now()
   while (Date.now() - start < timeoutMs) {
+    if (win.isDestroyed()) break
+    const href = win.webContents.getURL()
+    if (isLivePlatformUrl(href) && !/\/login\//.test(href)) {
+      logger.info({ accountId: account.id, href }, 'Taobao login detected (redirected back to live platform)')
+      return finishLogin(account, page)
+    }
     let status: Awaited<ReturnType<typeof detectLoginStatus>>
     try {
       status = await detectLoginStatus(page)
@@ -74,20 +81,24 @@ export async function waitEmbeddedLoginResult(
     }
     if (status.status === 'logged-in') {
       logger.info({ accountId: account.id }, 'Taobao login detected (embedded)')
-      const userNumId = await captureUserNumId(page, account.id)
-      updateAccount(account.id, {
-        loginStatus: 'logged-in',
-        lastLoginAt: new Date().toISOString(),
-        lastLoginCheckAt: new Date().toISOString(),
-        ...(userNumId ? { userNumId } : {})
-      })
-      closeLoginWindow(account.id)
-      return { loggedIn: true }
+      return finishLogin(account, page)
     }
     await new Promise((r) => setTimeout(r, 2000))
   }
   logger.warn({ accountId: account.id }, 'Embedded login wait timed out')
   return { loggedIn: false }
+}
+
+async function finishLogin(account: Account, page: PageAdapter): Promise<{ loggedIn: boolean }> {
+  const userNumId = await captureUserNumId(page, account.id)
+  updateAccount(account.id, {
+    loginStatus: 'logged-in',
+    lastLoginAt: new Date().toISOString(),
+    lastLoginCheckAt: new Date().toISOString(),
+    ...(userNumId ? { userNumId } : {})
+  })
+  closeLoginWindow(account.id)
+  return { loggedIn: true }
 }
 
 /**

@@ -1,7 +1,10 @@
 import { BrowserWindow, ipcMain, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import { join } from 'path'
-import { hasExecutionPreview, readExecutionPreviews } from '../execution-preview'
+import { getExecutionPreviewTarget, hasExecutionPreview, readExecutionPreviews } from '../execution-preview'
+import { openAccountInteractiveWindow } from './account-interactive-window'
+import { getAccount } from '../store/accounts'
+import { LIVE_LIST_URL, isTaobaoLoginPageUrl } from '../automation/taobao/live-platform-urls'
 
 const previewWindows = new Map<string | undefined, BrowserWindow>()
 
@@ -82,5 +85,19 @@ export function registerExecutionPreviewIpc(getMainContents: () => WebContents |
       throw new Error('任务已结束，实时画面已关闭')
     }
     await openPreviewWindow(executionId)
+  })
+
+  ipcMain.handle('execution:open-interactive', async (event, value: unknown) => {
+    if (!isMainFrame(event) || event.sender !== getMainContents()) {
+      throw new Error('Interactive window can only be opened from the main window')
+    }
+    const executionId = parseExecutionId(value)
+    if (!executionId) throw new Error('Execution ID is required')
+    const target = getExecutionPreviewTarget(executionId)
+    if (!target) throw new Error('任务已结束，无法打开账号操作窗口')
+    const account = getAccount(target.accountId)
+    if (!account) throw new Error('账号不存在')
+    const onLoginPage = target.status === 'waiting-user' || isTaobaoLoginPageUrl(target.url)
+    await openAccountInteractiveWindow(account, !onLoginPage && target.url ? target.url : LIVE_LIST_URL)
   })
 }

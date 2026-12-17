@@ -42,6 +42,13 @@ export function hasExecutionPreview(executionId: string): boolean {
   return previews.has(executionId)
 }
 
+/** 正在执行的任务对应的账号与当前页面（供主窗口打开账号操作窗） */
+export function getExecutionPreviewTarget(executionId: string): { accountId: string; url: string; status: ExecutionStatus } | undefined {
+  const entry = previews.get(executionId)
+  if (!entry) return undefined
+  return { accountId: entry.preview.accountId, url: entry.preview.frame?.url ?? '', status: entry.preview.status }
+}
+
 function encodeFrame(image: NativeImage): string | undefined {
   if (image.isEmpty()) return undefined
   const resized = image.getSize().width > maxFrameWidth ? image.resize({ width: maxFrameWidth }) : image

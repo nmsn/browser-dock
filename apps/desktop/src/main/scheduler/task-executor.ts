@@ -28,6 +28,7 @@ import { attachEmbeddedPreview, attachExternalPreview, trackExecutionPreview, up
 import { registerCancellable, unregisterCancellable } from '../cancel-registry'
 import { notifyExecutionResult, notifyExecutionStart } from '../notifier'
 import { NetworkCaptureService } from '../automation/network-capture'
+import { createLoginGuard, noopLoginGuard, type LoginGuard } from '../automation/taobao/login-gate'
 import type { CdpClient } from '../chrome/cdp-client'
 import {
   getFeature,
@@ -133,7 +134,19 @@ export async function executeTask(
 
   const startTime = Date.now()
   const timeoutMs = task.timeoutMs ?? 120_000
-    const timeoutId = setTimeout(() => abortController.abort('timeout'), timeoutMs)
+  const pausedAt: number[] = []
+  let timeoutId = setTimeout(() => abortController.abort('timeout'), timeoutMs)
+  const pauseTimeout = (): void => {
+    if (pausedAt.length > 0) return
+    clearTimeout(timeoutId)
+    pausedAt.push(Date.now())
+  }
+  const resumeTimeout = (): void => {
+    const since = pausedAt.pop()
+    if (since === undefined) return
+    const remaining = timeoutMs - (since - startTime)
+    timeoutId = setTimeout(() => abortController.abort('timeout'), Math.max(remaining, 0))
+  }
 
   // 执行宿主分派：feature.runtime 标注执行宿主；custom 脚本走嵌入式基座
   const feature = task.type === 'feature' && task.featureId ? getFeature(task.featureId) : null
@@ -171,10 +184,29 @@ export async function executeTask(
       record('connecting-page', 'Preparing account page')
       const page = new ElectronPageAdapter(entry.view.webContents)
 
+      const fixtureMode = Boolean(process.env['BROWSER_DOCK_FIXTURE_BASE'])
+      const guardLogin: LoginGuard = fixtureMode
+        ? noopLoginGuard
+        : createLoginGuard({
+          account,
+          page,
+          signal: abortController.signal,
+          interactive: options.source !== 'inspection',
+          onWaitStart: (message) => {
+            pauseTimeout()
+            record('waiting-user', message)
+          },
+          onWaitEnd: () => {
+            record('running', 'Login completed, resuming')
+            resumeTimeout()
+          }
+        })
+
       if (task.type === 'feature') {
         record('running', `Running feature ${task.featureId ?? ''}`)
         const featureResult = await runFeatureTaskEmbedded(task, {
           page,
+          guardLogin,
           entry,
           executionId,
           signal: abortController.signal,
@@ -192,7 +224,21 @@ export async function executeTask(
         record('running', 'Running user script')
         const network = new ElectronNetworkAdapter(entry.view.webContents)
         network.connect()
-        const context = buildAutomationContext(account, { page, network }, taskLogger(executionId), abortController.signal)
+        // 自定义脚本：navigate 到淘宝域名后挂登录守卫，登录失效时暂停等待用户
+        const guardedPage: PageAdapter = {
+          navigate: async (url: string): Promise<void> => {
+            await page.navigate(url)
+            if (/taobao\.com|tmall\.com/i.test(url)) {
+              await guardLogin(await page.evaluate<string>('location.href').catch(() => ''))
+            }
+          },
+          waitForSelector: page.waitForSelector.bind(page),
+          click: page.click.bind(page),
+          input: page.input.bind(page),
+          evaluate: page.evaluate.bind(page),
+          screenshot: page.screenshot.bind(page)
+        }
+        const context = buildAutomationContext(account, { page: guardedPage, network }, taskLogger(executionId), abortController.signal)
 
         // 受限沙箱执行（9.2 脚本权限边界），带有限重试（8.3 重试原则）
         await runWithRetry(
@@ -309,6 +355,7 @@ async function runFeatureTaskEmbedded(
   task: Task,
   deps: {
     page: PageAdapter
+    guardLogin: LoginGuard
     entry: AccountViewEntry
     executionId: string
     signal: AbortSignal
@@ -324,6 +371,7 @@ async function runFeatureTaskEmbedded(
   const ctx: EmbeddedFeatureContext = {
     page: deps.page,
     waitForWindowOpenUrl: (timeoutMs?: number) => waitForWindowOpenUrl(deps.entry, timeoutMs),
+    guardLogin: deps.guardLogin,
     logger: taskLogger(deps.executionId),
     signal: deps.signal
   }

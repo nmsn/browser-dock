@@ -1,12 +1,19 @@
 import { ExternalLink, LoaderCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import type { ExecutionPreview } from '../../../../shared/types'
 import { statusMap } from './status'
 import { useExecutionPreviews } from './useExecutionPreviews'
 
 function openPreview(executionId?: string): void {
   void window.dock.executionOpenPreview(executionId).catch((error: Error) => {
+    window.alert(error.message)
+  })
+}
+
+function openInteractive(executionId: string): void {
+  void window.dock.executionOpenInteractive(executionId).catch((error: Error) => {
     window.alert(error.message)
   })
 }
@@ -71,21 +78,27 @@ export function PreviewCard({
 }) {
   const status = statusMap[preview.status]
   const { frame } = preview
+  const waiting = preview.status === 'waiting-user'
   const badge = (
-    <Badge variant={finished ? 'secondary' : status.variant} className="shrink-0">
-      {finished ? '任务已结束' : status.label}
+    <Badge variant={waiting ? 'warning' : finished ? 'secondary' : status.variant} className={cn('shrink-0', waiting && 'animate-pulse')}>
+      {waiting ? '等待登录' : finished ? '任务已结束' : status.label}
     </Badge>
   )
 
   if (compact) {
-    const label = `打开 ${preview.accountName} 的置顶小窗`
+    const label = waiting
+      ? `打开 ${preview.accountName} 的账号操作窗（等待登录）`
+      : `打开 ${preview.accountName} 的账号操作窗`
     return (
       <button
         type="button"
-        className="group w-44 shrink-0 overflow-hidden rounded-lg border bg-card text-left transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className={cn(
+          'group w-44 shrink-0 overflow-hidden rounded-lg border bg-card text-left transition-colors hover:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+          waiting && 'border-yellow-500 ring-1 ring-yellow-500'
+        )}
         aria-label={label}
         title={label}
-        onClick={() => openPreview(preview.executionId)}
+        onClick={() => openInteractive(preview.executionId)}
       >
         <PreviewFrame preview={preview} finished={finished} />
         <div className="flex items-center gap-2 px-2 py-1.5">

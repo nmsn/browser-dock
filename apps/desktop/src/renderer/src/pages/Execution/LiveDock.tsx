@@ -18,13 +18,16 @@ export function LiveDock() {
     window.localStorage.setItem(collapsedStorageKey, collapsed ? '1' : '0')
   }, [collapsed])
 
+  const waiting = previews.filter((preview) => preview.status === 'waiting-user').length
   const summary = failed
     ? '画面连接中断，正在重试'
     : !loaded
       ? '正在连接…'
       : previews.length === 0
         ? '暂无进行中的任务'
-        : `${previews.length} 个任务进行中`
+        : waiting > 0
+          ? `${waiting} 个任务等待登录，点击缩略图处理`
+          : `${previews.length} 个任务进行中`
   const toggleLabel = collapsed ? '展开实时监看' : '收起实时监看'
 
   return (

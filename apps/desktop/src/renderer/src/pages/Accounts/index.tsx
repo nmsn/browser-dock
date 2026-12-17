@@ -152,11 +152,11 @@ function OpenLiveControlDialog({ accountId, accountName }: { accountId: string; 
   const inputId = `live-control-${accountId}`
 
   const handleOpen = async () => {
-    if (!input.trim() || opening) return
+    if (opening) return
     setOpening(true)
     setError('')
     try {
-      await window.dock.windowOpenLiveControl(accountId, input)
+      await window.dock.windowOpenLiveControl(accountId, input.trim())
       setOpen(false)
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
@@ -172,14 +172,14 @@ function OpenLiveControlDialog({ accountId, accountName }: { accountId: string; 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>打开直播中控台</DialogTitle>
-          <DialogDescription>使用「{accountName}」的会话在置顶小窗打开页面。</DialogDescription>
+          <DialogDescription>使用「{accountName}」的会话在置顶小窗打开页面。留空打开直播计划列表；登录失效会先进入登录页。</DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={(event) => {
           event.preventDefault()
           void handleOpen()
         }}>
           <div className="space-y-2">
-            <Label htmlFor={inputId}>中控台链接或场次 ID</Label>
+            <Label htmlFor={inputId}>场次 ID 或链接（可选）</Label>
             <Input
               id={inputId}
               value={input}
@@ -187,14 +187,14 @@ function OpenLiveControlDialog({ accountId, accountName }: { accountId: string; 
                 setInput(event.target.value)
                 setError('')
               }}
-              placeholder="粘贴中控台链接或输入场次 ID"
+              placeholder="留空打开直播计划列表，或输入场次 ID / 链接"
               disabled={opening}
             />
             {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
           </div>
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>关闭</DialogClose>
-            <Button type="submit" disabled={opening || !input.trim()}>{opening ? '打开中…' : '打开小窗'}</Button>
+            <Button type="submit" disabled={opening}>{opening ? '打开中…' : '打开小窗'}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

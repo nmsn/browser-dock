@@ -505,6 +505,8 @@ export interface DockAPI {
   executionCancel: (executionId: string) => Promise<{ cancelled: boolean }>
   executionPreviews: (executionId?: string) => Promise<ExecutionPreview[]>
   executionOpenPreview: (executionId?: string) => Promise<void>
+  /** 打开该任务账号的同会话操作窗（可手动操作 / 登录），仅对进行中的任务有效 */
+  executionOpenInteractive: (executionId: string) => Promise<void>
   executionExportCsv: () => Promise<{ path: string | null }>
 
   // 页面诊断（文档 11.2）

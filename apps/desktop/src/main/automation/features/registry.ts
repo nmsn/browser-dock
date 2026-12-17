@@ -1,5 +1,6 @@
 import type { CdpClient } from '../../chrome/cdp-client'
 import type { NetworkCaptureService } from '../network-capture'
+import type { LoginGuard } from '../taobao/login-gate'
 import type { FeatureField, FeatureInfo, PageAdapter, TaskLogger } from '../../../shared/types'
 
 /**
@@ -34,6 +35,11 @@ export interface EmbeddedFeatureContext {
    * 超时返回 null，调用方按 liveId 规则回退构造
    */
   waitForWindowOpenUrl: (timeoutMs?: number) => Promise<string | null>
+  /**
+   * 登录守卫：导航后发现落在淘宝登录页时暂停等待用户登录（零额外请求）；
+   * fixture 模式 / 外部宿主为空实现
+   */
+  guardLogin: LoginGuard
   logger: TaskLogger
   signal: AbortSignal
 }
